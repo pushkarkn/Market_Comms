@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package marketdata;
+
+service MarketDataService {
+  // Bidirectional stream: client sends subscribe/unsubscribe, server pushes updates
+  rpc StreamMarketData (stream SubscriptionRequest) returns (stream MarketDataMessage);
+}
+
+enum Action {
+  SUBSCRIBE = 0;
+  UNSUBSCRIBE = 1;
+}
+
+message SubscriptionRequest {
+  int32 instrument_id = 1;
+  Action action = 2;
+}
+
+enum Side {
+  BID = 0;
+  ASK = 1;
+}
+
+enum UpdateType {
+  ADD = 0;
+  MODIFY = 1;
+  DELETE = 2;
+}
+
+message PriceLevel {
+  double price = 1;
+  int32 quantity = 2;
+}
+
+message Snapshot {
+  repeated PriceLevel bids = 1;
+  repeated PriceLevel asks = 2;
+  bool is_clear = 3; // True when sent on unsubscribe to clear client cache
+}
+
+message IncrementalUpdate {
+  Side side = 1;
+  UpdateType update_type = 2;
+  PriceLevel level = 3;
+}
+
+message MarketDataMessage {
+  int32 instrument_id = 1;
+  int64 sequence_number = 2;
+  oneof payload {
+    Snapshot snapshot = 3;
+    IncrementalUpdate incremental = 4;
+  }
+}

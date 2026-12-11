@@ -1,0 +1,6 @@
+{
+  "instruments": [
+    { "id": 1, "symbol": "AAPL", "depth": 5 },
+    { "id": 2, "symbol": "TSLA", "depth": 5 }
+  ]
+}
